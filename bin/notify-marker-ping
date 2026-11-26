@@ -8,8 +8,10 @@
 # session silences routine "agent done" noise, not deliberate requests for the
 # user's attention. It still requires CC_NOTIFY_MARKER_DIR (opt-in).
 #
-# Usage: notify-marker-ping [-q|--quiet] [message...]
-#        (quiet writes a PING_QUIET marker, which the watcher shows but never speaks)
+# Usage: notify-marker-ping [-q|--quiet] [-p|--permanent] [message...]
+#        (quiet writes a PING_QUIET marker, which the watcher shows but never speaks;
+#        permanent adds _PERMANENT to the event, and the watcher's notification
+#        stays until dismissed)
 #        notify-marker-ping --max   (print the message length limit)
 #
 # Marker contents: line 1 = session label, line 2 = optional message. A message
@@ -36,10 +38,15 @@ if [ "$#" -eq 1 ] && [ "$1" = --max ]; then
     exit 0
 fi
 
-event=PING
-case "${1:-}" in
-    -q | --quiet) event=PING_QUIET; shift ;;
-esac
+quiet="" permanent=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -q | --quiet) quiet=_QUIET; shift ;;
+        -p | --permanent) permanent=_PERMANENT; shift ;;
+        *) break ;;
+    esac
+done
+event="PING$quiet$permanent"
 
 dir="$(notify_marker_dir)" || {
     echo "notify-marker-ping: disabled (CC_NOTIFY_MARKER_DIR not set)" >&2

@@ -167,6 +167,8 @@ done
 fake_watch_name() { for _ in $(seq 1 30); do for f in "$D"/PING*; do [ -e "$f" ] && { basename "$f" | cut -d. -f1; rm -f "$f"; return; }; done; sleep 0.1; done; }
 ok "ping --quiet event" "$(fake_watch_name & "$PING" --quiet x >/dev/null; wait)" "PING_QUIET"
 ok "ping event"         "$(fake_watch_name & "$PING" x >/dev/null; wait)" "PING"
+ok "ping --permanent event" "$(fake_watch_name & "$PING" --permanent x >/dev/null; wait)" "PING_PERMANENT"
+ok "ping -q -p event"   "$(fake_watch_name & "$PING" -p -q x >/dev/null; wait)" "PING_QUIET_PERMANENT"
 
 ok "ping disabled fails" "$(CC_NOTIFY_MARKER_DIR="" "$PING" 2>/dev/null; echo $?)" "1"
 unset CC_NOTIFY_MARKER_PAUSED_BY_DEFAULT
@@ -190,12 +192,16 @@ watch_run() {
     printf 's1\nbuild finished' > "$W/PING.a"; sleep 0.2
     printf 's1' > "$W/PING.b"; sleep 0.2
     printf 's1\nshh' > "$W/PING_QUIET.c"; sleep 0.2
+    printf 's1\nstay' > "$W/PING_PERMANENT.d"; sleep 0.2
+    printf 's1' > "$W/PING_QUIET_PERMANENT.e"; sleep 0.2
     printf 's1' > "$W/AGENT_DONE.c"; sleep 0.3
     wait
-    grep -E '^spd-say|installed' "$T/calls" 2>/dev/null
+    grep -E "^${3:-spd-say}|installed" "$T/calls" 2>/dev/null
 }
 ok "watcher speaks pings" "$(watch_run 1 "$T/fakes")" \
-    "$(printf 'spd-say: ping from s1 with message build finished\nspd-say: ping from s1')"
+    "$(printf 'spd-say: ping from s1 with message build finished\nspd-say: ping from s1\nspd-say: ping from s1 with message stay')"
+ok "watcher notification timeouts" "$(watch_run "" "$T/fakes" notify-send | cut -d' ' -f2-4)" \
+    "$(printf '%s\n' '-t 15000 Claude' '-t 15000 Claude' '-t 15000 Claude' '-t 0 -u' '-t 0 -u' '-t 15000 Claude')"
 ok "watcher silent by default" "$(watch_run "" "$T/fakes")" ""
 ok "watcher warns without speech" "$(watch_run 1 "$T/fakes-nospeech" | grep -c 'neither spd-say nor espeak-ng')" "1"
 

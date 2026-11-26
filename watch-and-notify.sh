@@ -58,6 +58,17 @@ marker_body() {
     printf '%s' "$body\n\nTimestamp: $(date --iso-8601=seconds)"
 }
 
+# Show marker file $1 as a desktop notification. A *_PERMANENT marker never
+# expires: -t 0 for servers that honour it, critical urgency for those (GNOME)
+# that ignore -t.
+notify_marker() {
+    local opts=(-t 15000)
+    case "$(marker_event "$(basename "$1")")" in
+        *_PERMANENT) opts=(-t 0 -u critical) ;;
+    esac
+    notify-send "${opts[@]}" "Claude Code event handler" "$(marker_body "$1")"
+}
+
 # Opt-in (CC_NOTIFY_MARKER_SPEAK_PING): speak PING markers aloud with the first
 # speech program found. Without one, warn once and only show the notification.
 speaker=""
@@ -80,7 +91,11 @@ esac
 # Speak marker file $1 if it is a PING and speech is on.
 speak_ping() {
     local text msg
-    [ -n "$speaker" ] && [ "$(marker_event "$(basename "$1")")" = PING ] || return 0
+    [ -n "$speaker" ] || return 0
+    case "$(marker_event "$(basename "$1")")" in
+        PING | PING_PERMANENT) ;;
+        *) return 0 ;;
+    esac
     text="ping from $(marker_session "$1")"
     msg=$(marker_message "$1")
     [ -n "$msg" ] && text="$text with message $msg"
@@ -100,7 +115,7 @@ if command -v inotifywait &> /dev/null; then
         filename=$(basename "$file")
         # Ignore dotfiles (e.g. .paused-sessions state) - not marker events.
         case "$filename" in .*) continue ;; esac
-        notify-send -t 15000 "Claude Code event handler" "$(marker_body "$CC_NOTIFY_MARKER_WATCH_DIR/$file")"
+        notify_marker "$CC_NOTIFY_MARKER_WATCH_DIR/$file"
         speak_ping "$CC_NOTIFY_MARKER_WATCH_DIR/$file"
         rm "$CC_NOTIFY_MARKER_WATCH_DIR/$file"
     done
@@ -111,7 +126,7 @@ else
         for file in "$CC_NOTIFY_MARKER_WATCH_DIR"/*; do
             if [ -f "$file" ]; then
                 filename=$(basename "$file")
-                notify-send -t 15000 "Claude Code event handler" "$(marker_body "$file")"
+                notify_marker "$file"
                 speak_ping "$file"
                 rm "$file"
             fi
