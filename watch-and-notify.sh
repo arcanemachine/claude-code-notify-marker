@@ -69,7 +69,7 @@ notify_marker() {
     notify-send "${opts[@]}" "Claude Code event handler" "$(marker_body "$1")"
 }
 
-# Opt-in (CC_NOTIFY_MARKER_SPEAK_PING): speak PING markers aloud with the first
+# Opt-in (CC_NOTIFY_MARKER_SPEAK_PING): speak PING and PING_PERMANENT markers aloud with the first
 # speech program found. Without one, warn once and only show the notification.
 speaker=""
 case "$(printf '%s' "${CC_NOTIFY_MARKER_SPEAK_PING:-}" | tr '[:upper:]' '[:lower:]')" in
