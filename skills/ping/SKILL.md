@@ -1,7 +1,6 @@
 ---
 name: ping
-description: Desktop ping via notify-marker; args say when and what (e.g. in 10s, "build finished")
-disable-model-invocation: true
+description: Send the user a ping through notify-marker. Use only when the user explicitly asks.
 allowed-tools: ["Bash(${CLAUDE_PLUGIN_ROOT}/bin/notify-marker-ping:*)", "Bash(sleep:*)"]
 ---
 

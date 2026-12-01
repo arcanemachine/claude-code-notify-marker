@@ -154,8 +154,9 @@ instructions for when and what:
 /notify-marker:ping in 10 seconds with the message "build finished"
 ```
 
-With no arguments the agent pings right away with the message `ping`. The skill
-sets `disable-model-invocation`, so an agent never pings on its own.
+With no arguments the agent pings right away with the message `ping`. An agent may
+call the skill itself, but its description tells it to ping only when the user
+asks, never on its own.
 
 The skill runs `bin/notify-marker-ping`, which writes a `PING` marker
 **regardless of pause state** (it still requires `CC_NOTIFY_MARKER_DIR`):
