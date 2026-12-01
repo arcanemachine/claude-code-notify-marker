@@ -62,7 +62,7 @@ marker_body() {
 # expires: -t 0 for servers that honour it, critical urgency for those (GNOME)
 # that ignore -t.
 notify_marker() {
-    local opts=(-t 15000)
+    local opts=(-t 30000)
     case "$(marker_event "$(basename "$1")")" in
         *_PERMANENT) opts=(-t 0 -u critical) ;;
     esac
@@ -83,7 +83,7 @@ case "$(printf '%s' "${CC_NOTIFY_MARKER_SPEAK_PING:-}" | tr '[:upper:]' '[:lower
         else
             warning="CC_NOTIFY_MARKER_SPEAK_PING is set, but neither spd-say nor espeak-ng is installed. Pings will not be spoken."
             echo "$warning"
-            notify-send -t 15000 "Claude Code event handler" "$warning"
+            notify-send -t 30000 "Claude Code event handler" "$warning"
         fi
         ;;
 esac
