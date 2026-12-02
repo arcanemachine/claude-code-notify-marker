@@ -4,7 +4,8 @@ description: Send the user a ping through notify-marker. Use only when the user 
 allowed-tools: ["Bash(${CLAUDE_PLUGIN_ROOT}/bin/notify-marker-ping:*)", "Bash(sleep:*)"]
 ---
 
-Ping the user by running `"${CLAUDE_PLUGIN_ROOT}/bin/notify-marker-ping" "<message>"`.
+Ping the user by running `"${CLAUDE_PLUGIN_ROOT}/bin/notify-marker-ping" --permanent "<message>"`. A ping is
+permanent by default: it stays until the user dismisses it.
 
 Message length limit: !`"${CLAUDE_PLUGIN_ROOT}/bin/notify-marker-ping" --max` characters. Keep the message well under it;
 the script has the final say.
@@ -12,8 +13,9 @@ the script has the final say.
 - No arguments: ping now with the message `ping`.
 - Quiet: if the instructions start with `quiet`, `-q` or `--quiet`, or ask for a quiet or silent ping, drop that word
   and pass `--quiet` as the first argument, before the message. The ping is shown but not spoken.
-- Permanent: if the instructions start with `permanent`, `-p` or `--permanent`, or ask for a permanent or sticky ping
-  (one that stays until dismissed), drop that word and pass `--permanent` before the message. It combines with quiet.
+- Brief: if the instructions start with `brief`, `-b` or `--brief`, or ask for a brief or temporary ping (one that
+  goes away on its own), drop that word and do not pass `--permanent`. It combines with quiet. The words `permanent`,
+  `-p` and `--permanent` ask for the default: drop them.
 - Arguments: instructions for the ping (when, what it says). Follow them if clear; otherwise ask the user.
 - A delay: run `sleep <seconds>; <the command above>` as a background command (Bash `run_in_background`, not `&`), so the turn can end.
 - For the rest of the session, the user may ask you to ping them again (e.g. "ping me when done"); use the same command.

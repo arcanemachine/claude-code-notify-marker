@@ -186,13 +186,15 @@ For a quiet ping (shown, never spoken), start the ping's instructions with
 `quiet`, `-q` or `--quiet`, e.g. `/notify-marker:ping quiet build done`. The
 script's `-q`/`--quiet` flag writes a `PING_QUIET` marker instead of `PING`.
 
-For a permanent ping (the notification stays until you dismiss it), start the
-instructions with `permanent`, `-p` or `--permanent`, e.g.
-`/notify-marker:ping permanent deploy done`. The script's `-p`/`--permanent`
-flag adds `_PERMANENT` to the event (`PING_PERMANENT`, or `PING_QUIET_PERMANENT`
-with `--quiet`). The watcher sends it with no timeout (`-t 0`) and critical
-urgency, since some notification servers (GNOME's) ignore the timeout and keep
-only critical notifications on screen.
+A ping from the skill is permanent by default: the notification stays until you
+dismiss it. For a brief ping, which goes away on its own, start the instructions
+with `brief`, `-b` or `--brief`, e.g. `/notify-marker:ping brief deploy done`.
+The skill passes the script's `-p`/`--permanent` flag unless the ping is brief.
+The flag adds `_PERMANENT` to the event (`PING_PERMANENT`, or
+`PING_QUIET_PERMANENT` with `--quiet`). The watcher sends it with no timeout
+(`-t 0`) and critical urgency, because some notification servers (GNOME's)
+ignore the timeout and keep only critical notifications on screen. The script
+alone is brief unless it gets the flag.
 
 The script then waits up to `CC_NOTIFY_MARKER_PING_WAIT` seconds (default `2`)
 for the watcher to consume the marker. It prints `ping delivered` (exit 0), or
